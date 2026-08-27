@@ -1,0 +1,24 @@
+{
+  "name": "sentinel-prime-command",
+  "version": "1.0.0",
+  "description": "Real-time Global Situational Intelligence & OSINT Command Center",
+  "main": "index.html",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "osint",
+    "geopolitics",
+    "threejs",
+    "three-globe",
+    "leaflet",
+    "defense-tech",
+    "cctv-wall",
+    "military-recon",
+    "adsb",
+    "commodities"
+  ],
+  "author": "Suresh",
+  "license": "MIT"
+}

@@ -1,0 +1,411 @@
+/* ==========================================================================
+   SENTINEL PRIME - 3D GLOBE, 2D MAP & TACTICAL VIEWPORT STYLES
+   ========================================================================== */
+
+.map-wrapper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.globe-viewport, .tactical-map-viewport {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+
+#globeCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+#globeCanvas:active {
+  cursor: grabbing;
+}
+
+/* Leaflet 2D Tactical Map Dark Theme Override */
+#tacticalMapContainer {
+  background: #06090e;
+  z-index: 10;
+}
+
+.leaflet-container {
+  background: #06090e !important;
+  font-family: var(--font-body) !important;
+}
+
+.leaflet-tile {
+  filter: brightness(0.7) invert(1) contrast(1.4) hue-rotate(180deg) saturate(0.3) !important;
+}
+
+.leaflet-control-zoom {
+  display: none !important; /* Replaced with HUD controls */
+}
+
+.leaflet-popup-content-wrapper {
+  background: rgba(13, 21, 34, 0.92) !important;
+  backdrop-filter: blur(10px) !important;
+  border: 1px solid var(--border-glowing) !important;
+  color: #f1f5f9 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8) !important;
+}
+
+.leaflet-popup-tip {
+  background: rgba(13, 21, 34, 0.92) !important;
+}
+
+/* ==========================================================================
+   VIEWPORT HUD OVERLAYS & CONTROLS
+   ========================================================================== */
+
+.viewport-hud-overlay {
+  position: absolute;
+  z-index: 50;
+  pointer-events: none;
+}
+.viewport-hud-overlay * {
+  pointer-events: auto;
+}
+
+.top-overlay {
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.engine-switcher {
+  display: flex;
+  background: rgba(10, 16, 26, 0.85);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.engine-btn {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: #94a3b8;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.engine-btn:hover {
+  color: #ffffff;
+}
+
+.engine-btn.active {
+  background: var(--accent-primary);
+  color: #06090e;
+  box-shadow: 0 0 10px var(--accent-primary-glow);
+}
+
+/* Hotspots Quick Fly-To Strip */
+.hotspots-strip {
+  display: flex;
+  align-items: center;
+  background: rgba(10, 16, 26, 0.85);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 4px 10px;
+  gap: 6px;
+}
+
+.hotspot-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  color: #64748b;
+  letter-spacing: 0.5px;
+  margin-right: 4px;
+}
+
+.hotspot-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  color: #cbd5e1;
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.hotspot-chip:hover {
+  background: rgba(0, 240, 180, 0.18);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Tactical Layer Selector Chips */
+.layer-selector {
+  display: flex;
+  background: rgba(10, 16, 26, 0.85);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 4px 6px;
+  gap: 6px;
+}
+
+.layer-chip {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #64748b;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.layer-chip:hover {
+  color: #cbd5e1;
+}
+
+.layer-chip.active {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--border-subtle);
+  color: #ffffff;
+}
+
+.layer-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.dot-conflict { background: #ff3366; box-shadow: 0 0 6px #ff3366; }
+.dot-naval { background: #00d2ff; box-shadow: 0 0 6px #00d2ff; }
+.dot-choke { background: #ffaa00; box-shadow: 0 0 6px #ffaa00; }
+.dot-cables { background: #00f0b4; box-shadow: 0 0 6px #00f0b4; }
+.dot-sat { background: #9d4edd; box-shadow: 0 0 6px #9d4edd; }
+
+/* Center Crosshair Reticle */
+.hud-crosshair-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0.35;
+  transition: opacity 0.3s ease;
+}
+
+.crosshair-ring {
+  width: 90px;
+  height: 90px;
+  border: 1px dashed rgba(0, 240, 180, 0.4);
+  border-radius: 50%;
+  animation: reticleSpin 30s linear infinite;
+}
+
+@keyframes reticleSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.crosshair-axis {
+  position: absolute;
+  background: rgba(0, 240, 180, 0.4);
+}
+.crosshair-axis.x-axis {
+  width: 140px;
+  height: 1px;
+  top: 50%;
+  left: -25px;
+}
+.crosshair-axis.y-axis {
+  height: 140px;
+  width: 1px;
+  left: 50%;
+  top: -25px;
+}
+
+/* Bottom Left Coordinate Telemetry */
+.bottom-left-overlay {
+  bottom: 16px;
+  left: 16px;
+}
+
+.coordinate-telemetry {
+  background: rgba(10, 16, 26, 0.85);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-mono);
+}
+
+.telemetry-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 10px;
+}
+
+.telemetry-item .label {
+  color: #64748b;
+  font-weight: 700;
+}
+
+.telemetry-item .value {
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+
+/* Bottom Right Map Zoom & Orbit Controls */
+.bottom-right-overlay {
+  bottom: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.map-ctrl-btn {
+  width: 36px;
+  height: 36px;
+  background: rgba(10, 16, 26, 0.88);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  color: #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.map-ctrl-btn:hover {
+  background: rgba(20, 35, 55, 0.95);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+  box-shadow: 0 0 10px var(--accent-primary-glow);
+}
+
+/* Floating Tactical Detail Card */
+.tactical-detail-card {
+  position: absolute;
+  top: 70px;
+  right: 20px;
+  width: 320px;
+  background: rgba(12, 18, 30, 0.92);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-glowing);
+  border-radius: 10px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8), var(--glow-box);
+  padding: 14px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: slideInRight 0.25s ease-out;
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-badge {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 51, 102, 0.18);
+  border: 1px solid rgba(255, 51, 102, 0.4);
+  color: #ff3366;
+}
+
+.card-close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 18px;
+  cursor: pointer;
+}
+.card-close:hover { color: #fff; }
+
+.card-title {
+  font-family: var(--font-hud);
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.card-meta {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #94a3b8;
+}
+
+.card-body {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.card-action-btn {
+  background: var(--accent-primary);
+  border: none;
+  border-radius: 4px;
+  color: #06090e;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.card-action-btn:hover {
+  background: #ffffff;
+  box-shadow: 0 0 8px var(--accent-primary);
+}

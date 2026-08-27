@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SENTINEL PRIME // Global Intelligence Command</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;0,800;1,400&family=Orbitron:wght@400;600;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet CSS for 2D Tactical Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  
+  <!-- Custom Stylesheets -->
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/globe.css">
+  <link rel="stylesheet" href="styles/panels.css">
+</head>
+<body class="tactical-hud">
+
+  <!-- TOP COMMAND BAR -->
+  <header class="hud-header">
+    <div class="header-left">
+      <div class="brand-badge" id="brandContainer">
+        <div class="brand-crest">
+          <svg viewBox="0 0 24 24" fill="none" class="crest-svg">
+            <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="4" fill="currentColor" opacity="0.8"/>
+            <line x1="12" y1="2" x2="12" y2="8" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="12" y1="16" x2="12" y2="22" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="2" y1="12" x2="8" y2="12" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="16" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title" id="brandTitle">SENTINEL PRIME</div>
+          <div class="brand-subtitle">GLOBAL SITUATIONAL COMMAND &bull; OSINT C2</div>
+        </div>
+      </div>
+
+      <div class="status-pill active-pulse">
+        <span class="pulse-dot"></span>
+        <span class="status-label">GLOBAL TELEMETRY: <strong class="text-emerald">LIVE</strong></span>
+      </div>
+
+      <div class="defcon-gauge">
+        <span class="gauge-tag">DEFCON</span>
+        <div class="defcon-bars">
+          <span class="def-bar def-5 active" title="DEFCON 5: Normal Readiness">5</span>
+          <span class="def-bar def-4 active" title="DEFCON 4: Increased Intelligence">4</span>
+          <span class="def-bar def-3 active" title="DEFCON 3: Air Force Ready">3</span>
+          <span class="def-bar def-2" title="DEFCON 2: Armed Forces Ready">2</span>
+          <span class="def-bar def-1" title="DEFCON 1: Maximum Readiness">1</span>
+        </div>
+        <span class="defcon-value" id="defconLevel">STAGE 3</span>
+      </div>
+    </div>
+
+    <!-- Quick Search Command Palette Trigger -->
+    <div class="header-center">
+      <button class="command-search-btn" id="openCommandPalette" title="Press Ctrl+K to search">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span class="search-placeholder">Quick Jump / Search coordinates, assets, straits, flashpoints...</span>
+        <kbd class="kbd-badge">Ctrl K</kbd>
+      </button>
+    </div>
+
+    <div class="header-right">
+      <!-- Time & Telemetry -->
+      <div class="telemetry-block">
+        <div class="hud-time-block">
+          <span class="hud-clock-label">ZULU / UTC</span>
+          <span class="hud-clock" id="zuluTime">00:00:00 Z</span>
+        </div>
+        <div class="hud-time-block">
+          <span class="hud-clock-label">LOCAL OPS</span>
+          <span class="hud-clock" id="localTime">00:00:00</span>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="action-buttons">
+        <button class="hud-btn live-cctv-btn" id="openWebcamsModal" title="Open Live War Zone & Global Webcams Matrix">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 7l-7 5 7 5V7z"></path>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+          <span class="live-rec-dot"></span>
+          <span>LIVE CAMS</span>
+        </button>
+
+        <button class="hud-btn audio-toggle-btn" id="audioToggle" title="Toggle Tactical Audio Sound Effects">
+          <svg id="audioIconOn" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <svg id="audioIconOff" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span>AUDIO</span>
+        </button>
+
+        <button class="hud-btn" id="openSettingsModal" title="Branding & Customization Settings">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>CONFIG</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TICKER BAR: COMMODITIES, DEFENSE, ENERGY & MACRO -->
+  <div class="market-ticker-strip">
+    <div class="ticker-label">
+      <span class="radar-ping"></span>
+      <span>MACRO SIGNALS</span>
+    </div>
+    <div class="ticker-track-container">
+      <div class="ticker-track" id="marketTickerTrack">
+        <!-- Injected via JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN HUD WORKSPACE -->
+  <main class="hud-main">
+    
+    <!-- LEFT PANEL: GEOPOLITICAL INTELLIGENCE WIRE & THREAT MATRIX -->
+    <aside class="hud-sidebar left-sidebar" id="leftPanel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 11a9 9 0 0 1 9 9"></path>
+            <path d="M4 4a16 16 0 0 1 16 16"></path>
+            <circle cx="5" cy="19" r="1"></circle>
+          </svg>
+          <span>INTELLIGENCE WIRE</span>
+        </div>
+        <div class="panel-actions">
+          <span class="live-counter" id="intelCountBadge">LIVE: 18 EVENTS</span>
+        </div>
+      </div>
+
+      <!-- Intel Filters -->
+      <div class="intel-filter-tabs">
+        <button class="filter-tab active" data-filter="all">ALL</button>
+        <button class="filter-tab" data-filter="conflict">CONFLICT</button>
+        <button class="filter-tab" data-filter="maritime">MARITIME</button>
+        <button class="filter-tab" data-filter="cyber">CYBER</button>
+        <button class="filter-tab" data-filter="energy">ENERGY</button>
+      </div>
+
+      <!-- Live Intel Feed List -->
+      <div class="panel-body custom-scrollbar" id="intelFeedList">
+        <!-- Injected via JS -->
+      </div>
+
+      <!-- Instability & Chokepoint Summary -->
+      <div class="sidebar-subpanel">
+        <div class="subpanel-title">STRATEGIC CHOKEPOINTS RISK</div>
+        <div class="chokepoint-grid" id="chokepointList">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER VIEWPORT: DUAL-MODE 3D GLOBE / 2D TACTICAL MAP -->
+    <section class="hud-center-viewport">
+      
+      <!-- Top Viewport Control Bar -->
+      <div class="viewport-hud-overlay top-overlay">
+        
+        <!-- Engine Switcher -->
+        <div class="engine-switcher">
+          <button class="engine-btn active" id="viewMode3D" title="3D Holographic Globe View">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span>3D GLOBE</span>
+          </button>
+          <button class="engine-btn" id="viewMode2D" title="2D Tactical Vector Grid View">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+              <line x1="8" y1="2" x2="8" y2="18"></line>
+              <line x1="16" y1="6" x2="16" y2="22"></line>
+            </svg>
+            <span>2D TACTICAL MAP</span>
+          </button>
+        </div>
+
+        <!-- Hotspot Quick Fly-To Menu -->
+        <div class="hotspots-strip">
+          <span class="hotspot-label">HOTSPOTS:</span>
+          <button class="hotspot-chip" data-lat="26.56" data-lng="56.25" data-zoom="7" data-name="Strait of Hormuz">HORMUZ</button>
+          <button class="hotspot-chip" data-lat="24.20" data-lng="119.50" data-zoom="6" data-name="Taiwan Strait">TAIWAN</button>
+          <button class="hotspot-chip" data-lat="48.37" data-lng="31.16" data-zoom="5" data-name="Eastern Europe">BLACK SEA</button>
+          <button class="hotspot-chip" data-lat="12.58" data-lng="43.33" data-zoom="6" data-name="Bab-el-Mandeb">RED SEA</button>
+          <button class="hotspot-chip" data-lat="1.29" data-lng="103.85" data-zoom="7" data-name="Strait of Malacca">MALACCA</button>
+          <button class="hotspot-chip" data-lat="9.08" data-lng="-79.68" data-zoom="7" data-name="Panama Canal">PANAMA</button>
+        </div>
+
+        <!-- Layer Toggles -->
+        <div class="layer-selector">
+          <button class="layer-chip active" data-layer="conflicts" title="Active Geopolitical Conflicts">
+            <span class="layer-dot dot-conflict"></span>
+            <span>CONFLICTS</span>
+          </button>
+          <button class="layer-chip active" data-layer="naval" title="Naval Fleets & Carrier Groups">
+            <span class="layer-dot dot-naval"></span>
+            <span>NAVAL / FLEETS</span>
+          </button>
+          <button class="layer-chip active" data-layer="chokepoints" title="Strategic Maritime Straits">
+            <span class="layer-dot dot-choke"></span>
+            <span>CHOKEPOINTS</span>
+          </button>
+          <button class="layer-chip active" data-layer="cables" title="Undersea Fiber Optic Backbone">
+            <span class="layer-dot dot-cables"></span>
+            <span>SUBSEA CABLES</span>
+          </button>
+          <button class="layer-chip active" data-layer="satellites" title="Thermal Hotspots & Satellites">
+            <span class="layer-dot dot-sat"></span>
+            <span>THERMAL / ORBIT</span>
+          </button>
+          <button class="layer-chip active" data-layer="airRecon" title="Military Air Reconnaissance Sorties (ADS-B)">
+            <span class="layer-dot dot-recon"></span>
+            <span>AIR RECON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MAP VIEWPORT WRAPPER -->
+      <div class="map-wrapper" id="mapWrapper">
+        <!-- 3D Canvas Container -->
+        <div id="globe3dContainer" class="globe-viewport">
+          <canvas id="globeCanvas"></canvas>
+        </div>
+
+        <!-- 2D Leaflet Vector Container -->
+        <div id="tacticalMapContainer" class="tactical-map-viewport hidden"></div>
+
+        <!-- HUD Radar Reticle & Crosshair Overlays -->
+        <div class="hud-crosshair-center">
+          <div class="crosshair-ring"></div>
+          <div class="crosshair-axis x-axis"></div>
+          <div class="crosshair-axis y-axis"></div>
+        </div>
+
+        <!-- Compass & Grid Coordinates HUD -->
+        <div class="viewport-hud-overlay bottom-left-overlay">
+          <div class="coordinate-telemetry">
+            <div class="telemetry-item">
+              <span class="label">TARGET COORD:</span>
+              <span class="value" id="hudCoords">26°33'N 56°15'E</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="label">ALT / RANGE:</span>
+              <span class="value" id="hudAltitude">2,450 KM</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="label">BEARING:</span>
+              <span class="value" id="hudBearing">042° NNE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Map Zoom & Navigation Controls -->
+        <div class="viewport-hud-overlay bottom-right-overlay map-controls-bar">
+          <button class="map-ctrl-btn" id="ctrlZoomIn" title="Zoom In (+)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+          <button class="map-ctrl-btn" id="ctrlZoomOut" title="Zoom Out (-)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+          <button class="map-ctrl-btn" id="ctrlReset" title="Reset Global View">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+          <button class="map-ctrl-btn" id="ctrlAutoRotate" title="Toggle Auto-Orbit Rotation">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Dynamic Floating Tactical Detail Tooltip -->
+        <div id="tacticalDetailCard" class="tactical-detail-card hidden">
+          <div class="card-header">
+            <span class="card-badge" id="cardCategory">CONFLICT FLASHPOINT</span>
+            <button class="card-close" id="closeDetailCard">&times;</button>
+          </div>
+          <div class="card-title" id="cardTitle">Strait of Hormuz Security Corridor</div>
+          <div class="card-meta" id="cardMeta">LAT 26.56°N &bull; LON 56.25°E &bull; THREAT: HIGH</div>
+          <div class="card-body" id="cardBody">
+            Naval escort operation active. 21% of global petroleum transit through this chokepoint. Heightened electronic countermeasures detected.
+          </div>
+          <div class="card-footer">
+            <button class="card-action-btn" id="cardZoomAction">LOCK & ZOOM</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: COUNTRY INSTABILITY MATRIX, AIR RECON & AI ANALYSIS -->
+    <aside class="hud-sidebar right-sidebar" id="rightPanel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <span>SITUATIONAL RECON</span>
+        </div>
+        <div class="panel-actions">
+          <span class="pulse-tag">LIVE OSINT</span>
+        </div>
+      </div>
+
+      <!-- Right Panel Tab Switcher -->
+      <div class="intel-filter-tabs">
+        <button class="filter-tab right-tab active" data-target="tabAiSituation">AI SYNTHESIS</button>
+        <button class="filter-tab right-tab" data-target="tabAirRecon">MILITARY RECON (ADS-B)</button>
+      </div>
+
+      <!-- TAB 1: AI SITUATION & COUNTRY RISK -->
+      <div class="right-tab-content active" id="tabAiSituation">
+        <!-- AI Threat Synthesis Card -->
+        <div class="ai-synthesis-box">
+          <div class="ai-header">
+            <span class="ai-spark-icon">&#10024;</span>
+            <span>AUTONOMOUS THREAT SUMMARY</span>
+          </div>
+          <p class="ai-text" id="aiThreatSummary">
+            Global maritime security elevated across Persian Gulf and Red Sea corridors. Military air surveillance heightened along Black Sea and Suwalki Gap. 6 active reconnaissance sorties tracked.
+          </p>
+        </div>
+
+        <!-- Country Instability Index Matrix -->
+        <div class="sidebar-subpanel flex-1">
+          <div class="subpanel-title">COUNTRY INSTABILITY METRICS</div>
+          <div class="instability-list custom-scrollbar" id="countryInstabilityList">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: MILITARY AIR RECONNAISSANCE SORTIES (ADS-B) -->
+      <div class="right-tab-content hidden" id="tabAirRecon">
+        <div class="sidebar-subpanel flex-1">
+          <div class="subpanel-title">ACTIVE MILITARY SORTIES & UAV PATROLS</div>
+          <div class="recon-sorties-list custom-scrollbar" id="airReconListContainer">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Infrastructure & Nuclear Status -->
+      <div class="sidebar-subpanel">
+        <div class="subpanel-title">CRITICAL INFRASTRUCTURE STATUS</div>
+        <div class="infra-metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">SUBSEA CABLES</div>
+            <div class="metric-val text-emerald">99.4% UP</div>
+            <div class="metric-sub">4 active repair ops</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">GLOBAL AIR CORRIDORS</div>
+            <div class="metric-val text-amber">14 RESTRICTED</div>
+            <div class="metric-sub">NOTAM alerts active</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">CYBER THREAT GRID</div>
+            <div class="metric-val text-crimson">ELEVATED</div>
+            <div class="metric-sub">DDoS / SCADA probes</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">GPS / GNSS SPOOFING</div>
+            <div class="metric-val text-amber">6 HOTSPOTS</div>
+            <div class="metric-sub">Baltic & Black Sea</div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- COMMAND PALETTE MODAL (Ctrl + K) -->
+  <div class="modal-backdrop hidden" id="commandModalBackdrop">
+    <div class="command-modal">
+      <div class="command-input-wrapper">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="commandInput" placeholder="Type a country, chokepoint, naval group, coordinate, or command..." autocomplete="off">
+        <kbd class="kbd-esc" id="closeCommandPalette">ESC</kbd>
+      </div>
+      <div class="command-results-list custom-scrollbar" id="commandResults">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE WEBCAMS & CCTV VIDEO MATRIX MODAL -->
+  <div class="modal-backdrop hidden" id="webcamModalBackdrop">
+    <div class="webcam-modal">
+      <div class="modal-head">
+        <div class="modal-title">
+          <span class="live-rec-dot"></span>
+          <span>GLOBAL & STRATEGIC CHOKEPOINTS LIVE CCTV MATRIX</span>
+        </div>
+        <div class="head-controls">
+          <div class="cam-layout-picker">
+            <button class="cam-layout-btn" data-layout="single">SINGLE</button>
+            <button class="cam-layout-btn active" data-layout="grid-2x2">2x2 GRID</button>
+            <button class="cam-layout-btn" data-layout="grid-all">ALL CAMS</button>
+          </div>
+          <button class="modal-close-btn" id="closeWebcamsModal">&times;</button>
+        </div>
+      </div>
+      <div class="webcam-modal-body custom-scrollbar">
+        <div id="webcamGridContainer" class="webcam-video-grid layout-grid-2x2">
+          <!-- Injected via JavaScript -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BRANDING & CUSTOMIZATION MODAL -->
+  <div class="modal-backdrop hidden" id="settingsModalBackdrop">
+    <div class="settings-modal">
+      <div class="modal-head">
+        <div class="modal-title">SYSTEM CONFIGURATION & BRANDING</div>
+        <button class="modal-close-btn" id="closeSettingsModal">&times;</button>
+      </div>
+      <div class="modal-content custom-scrollbar">
+        
+        <div class="config-section">
+          <div class="config-label">ORGANIZATION BRANDING TITLE</div>
+          <input type="text" id="settingBrandTitle" class="config-input" value="SENTINEL PRIME">
+        </div>
+
+        <div class="config-section">
+          <div class="config-label">HUD COLOR ACCENT THEME</div>
+          <div class="theme-selector-grid">
+            <button class="theme-btn active" data-theme="emerald">
+              <span class="color-swatch bg-emerald"></span>
+              <span>CYBER EMERALD</span>
+            </button>
+            <button class="theme-btn" data-theme="cyan">
+              <span class="color-swatch bg-cyan"></span>
+              <span>TACTICAL CYAN</span>
+            </button>
+            <button class="theme-btn" data-theme="amber">
+              <span class="color-swatch bg-amber"></span>
+              <span>SOLAR AMBER</span>
+            </button>
+            <button class="theme-btn" data-theme="crimson">
+              <span class="color-swatch bg-crimson"></span>
+              <span>DEFCON CRIMSON</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="config-section">
+          <div class="config-label">AUDIO SOUND EFFECTS</div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="settingAudioToggle" checked>
+            <span class="slider"></span>
+            <span class="toggle-text">Enable tactical interface sound pings & alerts</span>
+          </label>
+        </div>
+
+        <div class="config-section">
+          <div class="config-label">AUTO-ROTATION SPEED</div>
+          <input type="range" id="settingRotateSpeed" min="0" max="100" value="35" class="config-slider">
+          <div class="slider-val-display">Speed: <span id="rotateSpeedVal">35%</span></div>
+        </div>
+
+      </div>
+      <div class="modal-foot">
+        <button class="hud-btn secondary" id="resetDefaultsBtn">RESET DEFAULTS</button>
+        <button class="hud-btn primary" id="saveSettingsBtn">SAVE & APPLY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet & Three.js Libraries -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Application Modules -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

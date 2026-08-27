@@ -1,0 +1,9 @@
+*.mp4
+*.wav
+*.mp3
+*.log
+temp_frames/
+rendered_frames/
+.vercel/
+node_modules/
+__pycache__/
